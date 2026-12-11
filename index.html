@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Табло SMM · декабрь 2026</title>
+<style>
+  :root{
+    --bg:#141316;
+    --bg-soft:#19181C;
+    --card:#1E1D22;
+    --card-2:#242329;
+    --line:#312F36;
+    --text:#F3F1EC;
+    --muted:#A29EA6;
+    --dim:#6F6B74;
+    --ok:#4FBF8B;
+    --ok-bg:rgba(79,191,139,.14);
+    --work:#E4A93F;
+    --work-bg:rgba(228,169,63,.14);
+    --ready:#7F9CF5;
+    --ready-bg:rgba(127,156,245,.14);
+    --idle:#8A8690;
+    --idle-bg:rgba(138,134,144,.14);
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -10%, rgba(240,180,41,.07), transparent 60%),
+      radial-gradient(800px 420px at 95% 0%, rgba(127,156,245,.07), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+    font-size:15px; line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 24px 56px}
+
+  /* header */
+  header.top{
+    position:sticky;top:0;z-index:20;
+    background:rgba(20,19,22,.82);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .top-in{max-width:1360px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+  .brand .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(79,191,139,.14)}
+  .brand b{font-size:16px;letter-spacing:-.01em}
+  .brand span{color:var(--muted);font-size:13px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap}
+  button, .btn{
+    font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);
+    background:var(--card-2);color:var(--text);padding:8px 13px;font-size:13px;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  button:hover,.btn:hover{border-color:#4A4751;background:#2B2A31}
+  button.ghost{background:transparent}
+  button:focus-visible,.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #7F9CF5;outline-offset:2px}
+
+  h1{font-size:34px;line-height:1.1;letter-spacing:-.03em;margin:26px 0 4px;font-weight:800}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:15px}
+  .sub b{color:var(--text);font-weight:600}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px}
+  .stat .k{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em}
+  .stat .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:4px}
+  .stat .n{color:var(--dim);font-size:12px;margin-top:2px}
+
+  /* clients */
+  .clients{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:26px}
+  .client{
+    position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:var(--radius);padding:16px 18px 14px;overflow:hidden;
+  }
+  .client::before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--c)}
+  .client h3{margin:0 0 2px;font-size:17px;letter-spacing:-.01em}
+  .client .biz{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .client dl{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:0 0 12px;font-size:13px}
+  .client dt{color:var(--dim)}
+  .client dd{margin:0;color:#DAD7D2}
+  .client .row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding-top:10px;font-size:13px}
+  .client .row .num{font-weight:700}
+  .client .next{color:var(--muted);font-size:12px;margin-top:6px}
+  .client a.vk{color:var(--c);text-decoration:none;border-bottom:1px dotted rgba(255,255,255,.25)}
+
+  /* views + filters */
+  .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+  .tabs{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px}
+  .tabs button{background:transparent;border:0;padding:8px 16px;border-radius:9px;color:var(--muted);font-size:13px}
+  .tabs button[aria-selected=true]{background:var(--card-2);color:var(--text);box-shadow:inset 0 0 0 1px #3A3841}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+  select,input[type=search],input[type=text]{
+    font:inherit;font-size:13px;color:var(--text);background:var(--card);border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;
+  }
+  input[type=search]{min-width:220px}
+
+  /* calendar */
+  .cal-head{display:flex;align-items:center;gap:12px;margin:6px 0 12px}
+  .cal-head h2{margin:0;font-size:20px;letter-spacing:-.02em}
+  .cal-head .hint{color:var(--dim);font-size:12px}
+  .cal-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-soft)}
+  .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:940px}
+  .wday{padding:10px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--dim);border-bottom:1px solid var(--line);background:var(--card)}
+  .day{border-right:1px solid var(--line);border-bottom:1px solid var(--line);padding:7px;min-height:118px;vertical-align:top}
+  .day:nth-child(7n){border-right:0}
+  .day.out{background:rgba(255,255,255,.015)}
+  .day .dnum{font-size:12px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+  .day.today .dnum{color:var(--text);font-weight:700}
+  .day.today{background:rgba(127,156,245,.06)}
+  .ev{display:block;text-decoration:none;color:inherit;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--c);
+      border-radius:7px;padding:4px 6px;margin-bottom:4px;font-size:11px;line-height:1.25}
+  .ev:hover{background:var(--card-2)}
+  .ev .t{color:var(--muted);font-size:10px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  .ev .ti{font-weight:600;display:block;margin:1px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ev .s{font-size:9.5px;color:var(--dim);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .more{width:100%;text-align:left;background:transparent;border:1px dashed #3B3942;color:var(--muted);font-size:10.5px;padding:3px 6px;border-radius:7px;margin-bottom:4px}
+  .more:hover{background:var(--card-2);color:var(--text)}
+  .ev.ok{border-left-color:var(--ok)}
+  .ev.ready{border-left-color:var(--ready)}
+  .ev.work{border-left-color:var(--work)}
+  .ev.idle{border-left-color:var(--idle);opacity:.72}
+
+  /* table */
+  .table-wrap{border:1px solid var(--line);border-radius:var(--radius);overflow:auto;background:var(--bg-soft)}
+  table{border-collapse:collapse;width:100%;min-width:1080px;font-size:13px}
+  thead th{
+    position:sticky;top:0;background:var(--card);text-align:left;font-weight:600;color:var(--muted);
+    font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:9px 12px;border-bottom:1px solid #26252B;vertical-align:top}
+  tbody tr:hover{background:rgba(255,255,255,.02)}
+  .who{display:flex;align-items:center;gap:8px;white-space:nowrap}
+  .who .sw{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+  .mono{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .muted{color:var(--muted)}
+  .dim{color:var(--dim)}
+  .title-cell b{font-weight:600;display:block}
+  .title-cell span{color:var(--dim);font-size:11.5px}
+  .chip{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
+  .chip::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .chip.ok{color:var(--ok);background:var(--ok-bg)}
+  .chip.ready{color:var(--ready);background:var(--ready-bg)}
+  .chip.work{color:var(--work);background:var(--work-bg)}
+  .chip.idle{color:var(--idle);background:var(--idle-bg)}
+  td select{background:transparent;border:1px solid transparent;padding:4px 6px;border-radius:8px;font-size:12.5px;color:var(--text);font-weight:600}
+  td select[data-st=ok]{color:var(--ok)}
+  td select[data-st=ready]{color:var(--ready)}
+  td select[data-st=work]{color:var(--work)}
+  td select[data-st=idle]{color:var(--idle)}
+  td select:hover,td select:focus{border-color:var(--line);background:var(--card)}
+  td input{background:transparent;border:1px solid transparent;padding:4px 6px;border-radius:8px;font-size:12.5px;width:100%;min-width:90px;color:var(--text)}
+  td input:hover,td input:focus{border-color:var(--line);background:var(--card)}
+  .conflict{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:rgba(224,90,90,.16);color:#F08A8A;font-size:10.5px;font-weight:700}
+  .link{color:#9DB2FF;text-decoration:none;border-bottom:1px dotted rgba(157,178,255,.4);font-size:12px;white-space:nowrap}
+
+  .note{margin:18px 0 0;color:var(--dim);font-size:12.5px;max-width:900px}
+  .note b{color:var(--muted)}
+  .hidden{display:none!important}
+  .totals{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:12.5px;margin:10px 2px 0}
+
+  @media (max-width:1100px){
+    .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .clients{grid-template-columns:1fr}
+    h1{font-size:28px}
+  }
+  @media (max-width:640px){
+    .wrap,.top-in{padding-left:14px;padding-right:14px}
+    .stats{grid-template-columns:1fr 1fr;gap:8px}
+    .stat .v{font-size:22px}
+    .filters{margin-left:0;width:100%}
+    input[type=search]{min-width:0;width:100%}
+    h1{font-size:25px}
+  }
+  @media print{
+    header.top,.actions,.filters,.tabs{display:none}
+    body{background:#fff;color:#000}
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <div class="dot"></div>
+      <div>
+        <b>Табло SMM</b><br>
+        <span>3 клиента · декабрь 2026 · Новочеркасск</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="exportJson" class="ghost">Экспорт JSON</button>
+      <button id="exportCsv" class="ghost">Экспорт CSV</button>
+      <button id="importBtn" class="ghost">Импорт</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button id="reset">Сбросить</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Публикации и календарь клиентов</h1>
+  <p class="sub">Сводка по трём сообществам ВК: что <b>уже вышло</b>, что <b>в работе</b> и что запланировано до конца декабря.</p>
+
+  <section class="stats" id="stats"></section>
+  <section class="clients" id="clients"></section>
+
+  <div class="bar">
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tabCal" aria-selected="true">Календарь</button>
+      <button role="tab" id="tabList" aria-selected="false">Список</button>
+    </div>
+    <div class="filters">
+      <select id="fClient" aria-label="Клиент"></select>
+      <select id="fStatus" aria-label="Статус"></select>
+      <select id="fPlatform" aria-label="Площадка"></select>
+      <input type="search" id="fSearch" placeholder="Поиск по теме или примечанию">
+    </div>
+  </div>
+
+  <section id="calView">
+    <div class="cal-head">
+      <button id="prevMonth" aria-label="Предыдущий месяц">←</button>
+      <h2 id="monthLabel">Декабрь 2026</h2>
+      <button id="nextMonth" aria-label="Следующий месяц">→</button>
+      <span class="hint">Зелёный фон – опубликовано, синий – готово, жёлтый – в работе, серый – не готовилось</span>
+    </div>
+    <div class="cal-scroll">
+      <div class="cal" id="cal"></div>
+    </div>
+    <div class="totals" id="calTotals"></div>
+  </section>
+
+  <section id="listView" class="hidden">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Дата</th><th>Время</th><th>Клиент</th><th>Площадка</th><th>Тема и формат</th>
+            <th>Статус</th><th>Согласование</th><th>Факт</th><th>Ссылка</th><th>Примечание</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="totals" id="listTotals"></div>
+  </section>
+
+  <p class="note">
+    <b>Как это работает.</b> Статус, согласование, фактическое время и примечание можно править прямо в таблице: изменения сохраняются в этом браузере
+    (localStorage) и сразу пересчитывают сводку и календарь. Кнопка «Сбросить» возвращает исходные данные.
+    Экспорт JSON – полная копия, её же можно загрузить обратно через «Импорт». CSV открывается в Excel, разделитель «точка с запятой».
+    Данные живут только в браузере: на другом устройстве будет версия по умолчанию, пока туда не загрузят экспортированный JSON.
+    Публикация не происходит автоматически – отметка «Опубликовано» это ручное подтверждение, ссылка проверяется отдельно.
+  </p>
+</main>
+
+<script src="data.js"></script>
+<script>
+(() => {
+  const STORE = "smm-board-2026-12-v1";
+  const STATUSES = ["Не готовилось", "В работе", "Готово", "Опубликовано"];
+  const APPROVALS = ["—", "На согласовании", "Согласовано", "Правки"];
+  const STATUS_CLASS = {"Опубликовано":"ok","Готово":"ready","В работе":"work","Не готовилось":"idle"};
+  const MONTHS = ["Январь","Февраль","Март","Апрель","Май","Июнь","Июль","Август","Сентябрь","Октябрь","Ноябрь","Декабрь"];
+  const WD = ["Пн","Вт","Ср","Чт","Пт","Сб","Вс"];
+
+  const clients = DATA.clients;
+  const byId = Object.fromEntries(clients.map(c => [c.id, c]));
+
+  // исходное состояние: один материал = несколько публикаций (по одной на площадку)
+  function seed() {
+    const rows = [];
+    DATA.materials.forEach((m, mi) => {
+      m.pubs.forEach((p, pi) => {
+        rows.push({
+          id: `m${mi}-p${pi}`,
+          material: `M${String(mi + 1).padStart(2, "0")}`,
+          client: m.client,
+          title: m.title,
+          format: m.format,
+          stage: m.stage,
+          platform: p.platform,
+          date: p.date,
+          time: p.time || "",
+          status: p.status,
+          approval: p.approval || "—",
+          actual: p.actual || "",
+          link: p.link || "",
+          note: p.note || ""
+        });
+      });
+    });
+    return rows;
+  }
+  const initial = seed();
+
+  let state = load();
+  let view = "cal";
+  let cursor = { y: 2026, m: 11 }; // декабрь 2026
+  const filters = { client: "", status: "", platform: "", q: "" };
+  const expanded = new Set();
+  const DAY_LIMIT = 5;
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(STORE);
+      if (!raw) return initial.map(r => ({...r}));
+      const saved = JSON.parse(raw);
+      if (!Array.isArray(saved.rows)) return initial.map(r => ({...r}));
+      const map = new Map(saved.rows.map(r => [r.id, r]));
+      return initial.map(r => ({...r, ...(map.get(r.id) || {})}));
+    } catch (e) { return initial.map(r => ({...r})); }
+  }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify({ savedAt: new Date().toISOString(), rows: state })); }
+    catch (e) { console.warn("Не удалось сохранить", e); }
+  }
+
+  const esc = s => String(s).replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const todayIso = iso(new Date());
+  const fmtDate = s => {
+    if (!s) return "—";
+    const [y, m, d] = s.split("-");
+    return `${d}.${m}.${y}`;
+  };
+  const ts = r => `${r.date}T${(r.time || "99:99").padStart(5, "0")}`;
+
+  function pass(r) {
+    if (filters.client && r.client !== filters.client) return false;
+    if (filters.status && r.status !== filters.status) return false;
+    if (filters.platform && r.platform !== filters.platform) return false;
+    if (filters.q) {
+      const q = filters.q.toLowerCase();
+      if (!(r.title + " " + r.note + " " + byId[r.client].name).toLowerCase().includes(q)) return false;
+    }
+    return true;
+  }
+
+  function conflicts() {
+    const groups = new Map();
+    state.forEach(r => {
+      if (!r.time) return;
+      const k = [r.client, r.platform, r.date, r.time].join("|");
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r.id);
+    });
+    const set = new Set();
+    groups.forEach(ids => { if (ids.length > 1) ids.forEach(id => set.add(id)); });
+    return set;
+  }
+
+  function renderStats() {
+    const total = state.length;
+    const pub = state.filter(r => r.status === "Опубликовано").length;
+    const ready = state.filter(r => r.status === "Готово").length;
+    const work = state.filter(r => r.status === "В работе").length;
+    const upcoming = state
+      .filter(r => r.status !== "Опубликовано" && r.date >= todayIso)
+      .sort((a, b) => ts(a).localeCompare(ts(b)))[0];
+    const con = conflicts().size;
+    document.getElementById("stats").innerHTML = [
+      ["Клиентов", clients.length, "все на ведении"],
+      ["Публикаций", total, "строк в плане"],
+      ["Опубликовано", pub, `${Math.round(pub / total * 100)}% плана`],
+      ["Готово к выходу", ready, `${work} в работе`],
+      ["Ближайшая", upcoming ? fmtDate(upcoming.date) : "—", upcoming ? `${byId[upcoming.client].short}: ${upcoming.title}` : "нет запланированных"]
+    ].map(([k, v, n]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div><div class="n">${esc(n)}</div></div>`).join("")
+      + (con ? `<div class="stat"><div class="k">Пересечения</div><div class="v" style="color:#F08A8A">${con}</div><div class="n">одинаковое время у клиента</div></div>` : "");
+  }
+
+  function renderClients() {
+    document.getElementById("clients").innerHTML = clients.map(c => {
+      const rows = state.filter(r => r.client === c.id);
+      const pub = rows.filter(r => r.status === "Опубликовано").length;
+      const planned = rows.length - pub;
+      const next = rows.filter(r => r.status !== "Опубликовано" && r.date >= todayIso).sort((a, b) => ts(a).localeCompare(ts(b)))[0];
+      return `<article class="client" style="--c:${c.color}">
+        <h3>${esc(c.name)}</h3>
+        <div class="biz">${esc(c.business)}</div>
+        <dl>
+          <dt>Город</dt><dd>${esc(c.city)}</dd>
+          <dt>Адрес</dt><dd>${esc(c.address)}</dd>
+          <dt>Связь</dt><dd>${esc(c.phone)}</dd>
+          <dt>Договор</dt><dd>${esc(c.contract)}</dd>
+        </dl>
+        <div class="row"><span><span class="num">${pub}</span> <span class="muted">опубликовано</span></span><span><span class="num">${planned}</span> <span class="muted">в плане</span></span></div>
+        <div class="next">${next ? `Дальше: ${fmtDate(next.date)}${next.time ? ", " + next.time : ""} · ${esc(next.title)}` : "Очередь пуста"}</div>
+        <div class="next"><a class="vk" href="${c.vk}" target="_blank" rel="noopener">${esc(c.vk.replace("https://", ""))}</a></div>
+      </article>`;
+    }).join("");
+  }
+
+  function renderCalendar() {
+    const cell = document.getElementById("cal");
+    const { y, m } = cursor;
+    document.getElementById("monthLabel").textContent = `${MONTHS[m]} ${y}`;
+    const first = new Date(y, m, 1);
+    const startOffset = (first.getDay() + 6) % 7;
+    const start = new Date(y, m, 1 - startOffset);
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const cells = Math.ceil((startOffset + daysInMonth) / 7) * 7;
+
+    const rows = state.filter(pass).sort((a, b) => ts(a).localeCompare(ts(b)));
+    const parts = WD.map(w => `<div class="wday">${w}</div>`);
+    for (let i = 0; i < cells; i++) {
+      const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
+      const key = iso(d);
+      const out = d.getMonth() !== m;
+      const events = rows.filter(r => r.date === key);
+      const open = expanded.has(key);
+      const shown = open ? events : events.slice(0, DAY_LIMIT);
+      const hiddenCount = events.length - shown.length;
+      parts.push(`<div class="day${out ? " out" : ""}${key === todayIso ? " today" : ""}">
+        <div class="dnum"><span>${d.getDate()}</span>${events.length ? `<span>${events.length}</span>` : ""}</div>
+        ${shown.map(r => {
+          const c = byId[r.client];
+          const cls = STATUS_CLASS[r.status] || "idle";
+          return `<a class="ev ${cls}" style="--c:${c.color}" href="${r.link || "#"}" ${r.link ? 'target="_blank" rel="noopener"' : ""} title="${esc(r.title + " · " + r.status + " · " + c.name)}">
+            <span class="t">${r.time || "время —"} · ${esc(c.short)}</span>
+            <span class="ti">${esc(r.title)}</span>
+            <span class="s">${esc(r.platform)} · ${esc(r.status)}</span>
+          </a>`;
+        }).join("")}
+        ${hiddenCount > 0 ? `<button class="more" data-day="${key}">+${hiddenCount} ещё</button>` : ""}
+        ${open && events.length > DAY_LIMIT ? `<button class="more" data-day="${key}">Свернуть</button>` : ""}
+      </div>`);
+    }
+    cell.innerHTML = parts.join("");
+    const monthRows = rows.filter(r => r.date.startsWith(`${y}-${String(m + 1).padStart(2, "0")}`));
+    document.getElementById("calTotals").textContent =
+      `В этом месяце: ${monthRows.length} публикаций · опубликовано ${monthRows.filter(r => r.status === "Опубликовано").length} · в работе ${monthRows.filter(r => r.status === "В работе").length}`;
+  }
+
+  function renderList() {
+    const con = conflicts();
+    const rows = state.filter(pass).sort((a, b) => ts(a).localeCompare(ts(b)));
+    document.getElementById("rows").innerHTML = rows.map(r => {
+      const c = byId[r.client];
+      const opts = STATUSES.map(s => `<option${s === r.status ? " selected" : ""}>${s}</option>`).join("");
+      const appr = APPROVALS.map(s => `<option${s === r.approval ? " selected" : ""}>${s}</option>`).join("");
+      return `<tr data-id="${r.id}">
+        <td class="mono">${fmtDate(r.date)}</td>
+        <td class="mono">${r.time ? esc(r.time) : '<span class="dim">—</span>'}</td>
+        <td><span class="who" style="--c:${c.color}"><span class="sw"></span>${esc(c.short)}</span></td>
+        <td class="muted">${esc(r.platform)}</td>
+        <td class="title-cell"><b>${esc(r.title)}${con.has(r.id) ? '<span class="conflict">пересечение</span>' : ""}</b><span>${esc(r.format)} · ${esc(r.stage)}</span></td>
+        <td><select data-f="status" data-st="${STATUS_CLASS[r.status] || "idle"}" aria-label="Статус">${opts}</select></td>
+        <td><select data-f="approval" aria-label="Согласование">${appr}</select></td>
+        <td><input data-f="actual" value="${esc(r.actual)}" placeholder="—"></td>
+        <td>${r.link ? `<a class="link" href="${r.link}" target="_blank" rel="noopener">${r.platform.startsWith("ВКонтакте") ? "открыть запись" : "ссылка"}</a>` : '<span class="dim">нет</span>'}</td>
+        <td><input data-f="note" value="${esc(r.note)}" placeholder="—"></td>
+      </tr>`;
+    }).join("");
+    document.getElementById("listTotals").textContent =
+      `Показано ${rows.length} из ${state.length} · опубликовано ${rows.filter(r => r.status === "Опубликовано").length} · пересечений ${con.size}`;
+  }
+
+  function render() {
+    renderStats(); renderClients();
+    document.getElementById("tabCal").setAttribute("aria-selected", view === "cal");
+    document.getElementById("tabList").setAttribute("aria-selected", view === "list");
+    document.getElementById("calView").classList.toggle("hidden", view !== "cal");
+    document.getElementById("listView").classList.toggle("hidden", view !== "list");
+    if (view === "cal") renderCalendar(); else renderList();
+  }
+
+  // фильтры
+  const fClient = document.getElementById("fClient");
+  const fStatus = document.getElementById("fStatus");
+  const fPlatform = document.getElementById("fPlatform");
+  fClient.innerHTML = `<option value="">Все клиенты</option>` + clients.map(c => `<option value="${c.id}">${esc(c.short)}</option>`).join("");
+  fStatus.innerHTML = `<option value="">Все статусы</option>` + STATUSES.map(s => `<option>${s}</option>`).join("");
+  fPlatform.innerHTML = `<option value="">Все площадки</option>` + [...new Set(state.map(r => r.platform))].map(s => `<option>${esc(s)}</option>`).join("");
+  fClient.onchange = e => { filters.client = e.target.value; render(); };
+  fStatus.onchange = e => { filters.status = e.target.value; render(); };
+  fPlatform.onchange = e => { filters.platform = e.target.value; render(); };
+  document.getElementById("fSearch").oninput = e => { filters.q = e.target.value.trim(); render(); };
+
+  // переключение видов
+  document.getElementById("tabCal").onclick = () => { view = "cal"; render(); };
+  document.getElementById("tabList").onclick = () => { view = "list"; render(); };
+
+  // месяцы
+  document.getElementById("prevMonth").onclick = () => { cursor.m--; if (cursor.m < 0) { cursor.m = 11; cursor.y--; } render(); };
+  document.getElementById("nextMonth").onclick = () => { cursor.m++; if (cursor.m > 11) { cursor.m = 0; cursor.y++; } render(); };
+
+  // раскрытие переполненного дня
+  document.getElementById("cal").addEventListener("click", e => {
+    const btn = e.target.closest("[data-day]");
+    if (!btn) return;
+    const key = btn.dataset.day;
+    expanded.has(key) ? expanded.delete(key) : expanded.add(key);
+    renderCalendar();
+  });
+
+  // редактирование в таблице
+  document.getElementById("rows").addEventListener("change", e => {
+    const f = e.target.dataset.f;
+    if (!f) return;
+    const id = e.target.closest("tr").dataset.id;
+    const row = state.find(r => r.id === id);
+    if (!row) return;
+    row[f] = e.target.value;
+    if (f === "status" && e.target.value === "Опубликовано" && !row.actual) {
+      row.actual = `${todayIso}${row.time ? " " + row.time : ""}`;
+    }
+    save(); render();
+  });
+  document.getElementById("rows").addEventListener("input", e => {
+    const f = e.target.dataset.f;
+    if (f !== "note" && f !== "actual") return;
+    const id = e.target.closest("tr").dataset.id;
+    const row = state.find(r => r.id === id);
+    if (!row) return;
+    row[f] = e.target.value;
+    save();
+  });
+
+  // экспорт и импорт
+  function download(name, text, type) {
+    const blob = new Blob([text], { type });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+  }
+  document.getElementById("exportJson").onclick = () =>
+    download("tablo-smm-2026-12.json", JSON.stringify({ savedAt: new Date().toISOString(), rows: state }, null, 2), "application/json");
+
+  document.getElementById("exportCsv").onclick = () => {
+    const head = ["Дата","Время","Клиент","Площадка","Тема","Формат","Этап","Статус","Согласование","Факт","Ссылка","Примечание"];
+    const q = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [head, ...state.slice().sort((a, b) => ts(a).localeCompare(ts(b))).map(r => [
+      fmtDate(r.date), r.time, byId[r.client].name, r.platform, r.title, r.format, r.stage, r.status, r.approval, r.actual, r.link, r.note
+    ])].map(cols => cols.map(q).join(";")).join("\r\n");
+    download("tablo-smm-2026-12.csv", "\uFEFF" + lines, "text/csv;charset=utf-8");
+  };
+
+  document.getElementById("importBtn").onclick = () => document.getElementById("importFile").click();
+  document.getElementById("importFile").onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const data = JSON.parse(reader.result);
+        const rows = Array.isArray(data) ? data : data.rows;
+        if (!Array.isArray(rows)) throw new Error("в файле нет массива rows");
+        const map = new Map(rows.map(r => [r.id, r]));
+        state = initial.map(r => ({...r, ...(map.get(r.id) || {})}));
+        save(); render();
+        alert(`Загружено записей: ${rows.length}`);
+      } catch (err) {
+        alert("Не получилось прочитать файл: " + err.message);
+      }
+      e.target.value = "";
+    };
+    reader.readAsText(file, "utf-8");
+  };
+
+  document.getElementById("reset").onclick = () => {
+    if (!confirm("Вернуть исходные статусы и примечания?")) return;
+    localStorage.removeItem(STORE);
+    state = initial.map(r => ({...r}));
+    render();
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
